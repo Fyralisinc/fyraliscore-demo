@@ -1,0 +1,44 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+dist/
+build/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# ---- Secrets / env ----
+.env
+.env.*
+!.env.example
+
+# ---- Editor / OS ----
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ---- Node / UI ----
+node_modules/
+ui/dist/
+ui/.vite/
+ui/test-results/
+ui/playwright-report/
+ui/coverage/
+
+# ---- Local data / artifacts ----
+*.log
+truss_run/
+truss_run_*/
+test-results/
