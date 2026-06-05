@@ -14,7 +14,8 @@ from uuid import UUID
 import asyncpg
 
 from lib.shared.ids import uuid7
-from lib.shared.types import (
+
+from fyralis_demo.types import (
     DemoConfigRow,
     DemoSessionRow,
     TenantRow,
