@@ -1,0 +1,71 @@
+# =====================================================================
+# docker-compose.demo.yml — demo deployment overlay
+# =====================================================================
+# Adds the UI + TLS edge + demo domain on top of the CORE backend stack.
+# Core's docker-compose.yml ships only the backend (gateway on :8000 +
+# workers + data plane); this overlay layers the demo presentation tier.
+#
+# Usage (from this repo, with the core repo checked out as a sibling):
+#
+#   docker compose \
+#     -f ../fyraliscore/docker-compose.yml \
+#     -f docker-compose.demo.yml \
+#     up -d
+#
+# The gateway image must include the demo overlay so the /v1/demo/* routes,
+# Pelago seed, and simulation panel are present. Build a demo gateway image
+# (core image + `pip install fyralis-demo`) and point the `gateway` service
+# at it, or bind-mount/install the overlay in your deploy pipeline. The
+# GATEWAY_MOUNT_SIM=1 override below only takes effect once the overlay is
+# installed (core alone ignores it).
+# =====================================================================
+
+services:
+  # Enable the simulation panel on the (overlay-enabled) gateway.
+  gateway:
+    environment:
+      GATEWAY_MOUNT_SIM: "1"
+
+  # ---- UI + edge ----------------------------------------------------
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.ui
+    container_name: company_os_ui
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      VIRTUAL_HOST: demo.fyralis.xyz
+      LETSENCRYPT_HOST: demo.fyralis.xyz
+      LETSENCRYPT_EMAIL: rachin.kalakheti@gmail.com
+
+  nginx-proxy:
+    image: nginxproxy/nginx-proxy:alpine
+    container_name: nginx-proxy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+      - nginx-certs:/etc/nginx/certs
+      - ./nginx/vhost.d:/etc/nginx/vhost.d
+      - nginx-html:/usr/share/nginx/html
+
+  acme-companion:
+    image: nginxproxy/acme-companion
+    container_name: acme-companion
+    restart: unless-stopped
+    environment:
+      DEFAULT_EMAIL: rachin.kalakheti@gmail.com
+    volumes_from:
+      - nginx-proxy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - acme:/etc/acme.sh
+
+volumes:
+  nginx-certs:
+  nginx-html:
+  acme:
